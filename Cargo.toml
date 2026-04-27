@@ -1,0 +1,16 @@
+[package]
+name = "poseidon2-r1cs-bls12-381"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+nam-bellperson = { version = "0.26.6-nam.1", default-features = false }
+nam-blstrs = "0.7.1-nam.0"
+bellpepper-core = "0.2.1"
+ff = "0.13"
+group = "0.13"
+
+[dev-dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+num-bigint = "0.4"
