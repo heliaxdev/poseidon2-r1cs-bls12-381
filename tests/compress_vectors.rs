@@ -144,3 +144,22 @@ fn test_r1cs_rejects_wrong_output() {
     circuit.synthesize(&mut cs).expect("synthesis must succeed");
     assert!(!cs.is_satisfied(), "circuit should reject wrong expected output");
 }
+
+#[test]
+fn test_r1cs_constraint_count_single_instance() {
+    let left = Scalar::from(0u64);
+    let right = Scalar::from(0u64);
+    let expected = compress(left, right);
+
+    let circuit = TestCompressCircuit {
+        left: Some(left),
+        right: Some(right),
+        expected_output: Some(expected),
+    };
+
+    let mut cs = TestConstraintSystem::<Scalar>::new();
+    circuit.synthesize(&mut cs).expect("synthesis must succeed");
+    assert!(cs.is_satisfied(), "circuit should be satisfied");
+    // 540 (poseidon2 compress) + 1 (equality constraint)
+    assert_eq!(cs.num_constraints(), 541, "unexpected constraint count");
+}
