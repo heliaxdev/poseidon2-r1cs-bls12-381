@@ -1,13 +1,13 @@
 use std::fs;
 
-use bellpepper_core::num::AllocatedNum;
 use bellpepper_core::Circuit;
+use bellpepper_core::num::AllocatedNum;
 use bellpepper_core::test_cs::TestConstraintSystem;
 use nam_bellperson::{ConstraintSystem, SynthesisError};
 use nam_blstrs::Scalar;
 use num_bigint::BigUint;
-use poseidon2_r1cs_bls12_381::gadget::compress_allocated;
 use poseidon2_r1cs_bls12_381::compress;
+use poseidon2_r1cs_bls12_381::gadget::compress_allocated;
 use serde::Deserialize;
 
 #[derive(Debug, Deserialize)]
@@ -34,7 +34,8 @@ fn parse_decimal_to_scalar(s: &str) -> Scalar {
     let mut padded = [0u8; 32];
     let start = 32 - be.len();
     padded[start..].copy_from_slice(&be);
-    Option::<Scalar>::from(Scalar::from_bytes_be(&padded)).expect("value must be canonical field element")
+    Option::<Scalar>::from(Scalar::from_bytes_be(&padded))
+        .expect("value must be canonical field element")
 }
 
 #[derive(Clone, Debug)]
@@ -142,7 +143,10 @@ fn test_r1cs_rejects_wrong_output() {
 
     let mut cs = TestConstraintSystem::<Scalar>::new();
     circuit.synthesize(&mut cs).expect("synthesis must succeed");
-    assert!(!cs.is_satisfied(), "circuit should reject wrong expected output");
+    assert!(
+        !cs.is_satisfied(),
+        "circuit should reject wrong expected output"
+    );
 }
 
 #[test]

@@ -1,8 +1,8 @@
 use nam_blstrs::Scalar;
 
 use crate::constants::{
-    add_round_key_full, add_round_key_partial, matmul_external, matmul_internal, ROUND_CONSTANTS,
-    sbox_quintic, ROUNDS_F, ROUNDS_P, WIDTH,
+    ROUND_CONSTANTS, ROUNDS_F, ROUNDS_P, WIDTH, add_round_key_full, add_round_key_partial,
+    matmul_external, matmul_internal, sbox_quintic,
 };
 
 /// Native Poseidon2 compression over BLS12-381 Fr.

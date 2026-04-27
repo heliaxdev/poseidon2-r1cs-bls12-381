@@ -19,13 +19,21 @@ thread_local! {
     });
 }
 
-pub(crate) fn add_round_key_full(state: &mut [Scalar; WIDTH], constants: &[Scalar], offset: &mut usize) {
+pub(crate) fn add_round_key_full(
+    state: &mut [Scalar; WIDTH],
+    constants: &[Scalar],
+    offset: &mut usize,
+) {
     state[0] += constants[*offset];
     state[1] += constants[*offset + 1];
     *offset += 2;
 }
 
-pub(crate) fn add_round_key_partial(state: &mut [Scalar; WIDTH], constants: &[Scalar], offset: &mut usize) {
+pub(crate) fn add_round_key_partial(
+    state: &mut [Scalar; WIDTH],
+    constants: &[Scalar],
+    offset: &mut usize,
+) {
     state[0] += constants[*offset];
     *offset += 1;
 }

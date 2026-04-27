@@ -2,76 +2,436 @@
 // sha256=07719ad0676738a6fc0b2e04bfd464a551d871a4dab31108b19b2a05bd9d1892
 
 pub const ROUND_CONSTANTS_U64_LE: [[u64; 4]; 72] = [
-    [0x23cdd3adf0cb2218, 0x92964ba8a361afc5, 0xd17fe9bf173bfa9c, 0x01873044a0f36c7e], // round 0 slot 0
-    [0x6e998e5c6e57f4d1, 0x2f5ca7e901c0c035, 0x52b3b029e9a93870, 0x14b899cfb6856360], // round 0 slot 1
-    [0x3095e8bd49851043, 0xb21b8b32ab1a1cd5, 0x5d0eb0dba1668f17, 0x6e9b74a422de0655], // round 1 slot 0
-    [0xf8bc4a0ff8d99cdd, 0xd783fbb3a37accb5, 0x679a83a97c81ce8c, 0x5331d1fd62148124], // round 1 slot 1
-    [0x24ab635dbd589c31, 0x8131bfbf702d6ef2, 0x4be1e368405902b1, 0x529eb8d48ea7dc64], // round 2 slot 0
-    [0x614f435567998e73, 0x8f60df5925a93cf7, 0x039ba797f7da32be, 0x1cec694e67b71003], // round 2 slot 1
-    [0x7a5b02df23174572, 0xdf405bb3d7153bed, 0xf4510940d4d4650d, 0x2d6e18cd05d93a4b], // round 3 slot 0
-    [0x244d68a3d78923e7, 0x214f0b8d5a7766f8, 0x387603496c243716, 0x15d7829c18b832eb], // round 3 slot 1
-    [0x7a9a437c6d377ff1, 0x1bcc9b4d10815131, 0x3ff201f387d214d0, 0x3bd4954703b1075b], // round 4 slot 0
-    [0x52d3754129554a38, 0xef417da07710df4b, 0x4717ec70af4bcc97, 0x0d882f0e65f498d1], // round 5 slot 0
-    [0x7d814e7b9a194ca5, 0xfbfbee92a8d617d1, 0xc2dec2fcb167edbd, 0x077ed38c1a8b47ad], // round 6 slot 0
-    [0xbd25e6d9731e6dfc, 0x0fcefb03b0bed8d1, 0x9880cf8ff0fa356e, 0x08c2621e6cb8bf83], // round 7 slot 0
-    [0xf827212368e0f020, 0x0596299812b08906, 0xfab763f00c3f2aab, 0x4e7783cdab8b6381], // round 8 slot 0
-    [0xdcdda0d9b2dfab50, 0x1c73dc343b3abe33, 0x23a21e101c9e1e33, 0x4c0160565f9677f4], // round 9 slot 0
-    [0x831e060aa13f7e9f, 0x63abcf759430cd89, 0xe935e80724cd9ceb, 0x61c3284efc78ab18], // round 10 slot 0
-    [0xce986a51fdcf6aa0, 0x6e3a8416903926f2, 0xe30c86be3ac530ae, 0x02aca02ef228f920], // round 11 slot 0
-    [0x4c759c678a50aef8, 0x0408cd3fc853b11d, 0xd0aa3ca751171b6f, 0x317851df6accb22d], // round 12 slot 0
-    [0xe9ab81a471e16954, 0x08ab542876c9458c, 0x66e39661aa8cbca6, 0x67ac5d1f629ed0ba], // round 13 slot 0
-    [0x1164c55bc059fbf5, 0xe5695bdd98694a39, 0xb36f07cc0b05b6ca, 0x2bb03fb8bfc31ef6], // round 14 slot 0
-    [0xefaf0d062b8c0943, 0x87d292c62c60c95f, 0x2ff43b9fdba12d47, 0x67331e3f5a36704f], // round 15 slot 0
-    [0x269042c8d5d66892, 0xccecdfc221de7e04, 0x46638794de576379, 0x276a831de33f28c1], // round 16 slot 0
-    [0x0f4702a168da6d35, 0xf94781253c7bb6ab, 0xe1aa30adb94a1a2d, 0x50dd78ca0c95f06a], // round 17 slot 0
-    [0xe321367a37b58ec9, 0x6d558fa7646abc7a, 0xa6149f0a0342c784, 0x5bbf914fd309985c], // round 18 slot 0
-    [0x34a94335b2eb872c, 0x257ca731a2537261, 0x341a795e5ec4b3ed, 0x48326e7f2a4cdb75], // round 19 slot 0
-    [0xeccff0759ed3808b, 0xaddb8ce868c748ab, 0xc73a19216e509993, 0x5b2a00c953193920], // round 20 slot 0
-    [0x8bc75be134f6dd1f, 0x198cd886afd14dda, 0x0dd860cc0f721e47, 0x5e8f9d7f772b0d09], // round 21 slot 0
-    [0x3058840ce2489943, 0x5583a9f722c058bd, 0x0995e1feb44651c9, 0x5f81f7c42e6d0c2d], // round 22 slot 0
-    [0x4852dd53393843b5, 0xe077837bd29962f3, 0xb317e1c1dd9dbd4a, 0x3bd27904e14ba5f2], // round 23 slot 0
-    [0x3c290a46c4275376, 0xbda3ba9e7c77f65b, 0x56bee15eaf89ef79, 0x6d85fc59f8e7ea7b], // round 24 slot 0
-    [0x8b351a30ab0c7302, 0x1d2525550d37139f, 0x074a779023136aa4, 0x3b79f0cd499e7b28], // round 25 slot 0
-    [0xb7a20df4234d79de, 0x013b39fb3d6f7663, 0x2a4255de60c5edcc, 0x1812669e3a52945a], // round 26 slot 0
-    [0xea5bddbd3ffa4ff3, 0x7f4ea1830f8da14a, 0x52b56e181817f930, 0x0484c3341b5205fe], // round 27 slot 0
-    [0x0ff080a7fa52ff68, 0x92145d87dac93ee9, 0x17019414c835234b, 0x64aff3db755c55ce], // round 28 slot 0
-    [0xfcbddef55c982964, 0xe732c07b07b138e6, 0x1a5b642ba22795e5, 0x0db74ec1f52a4c68], // round 29 slot 0
-    [0x2f1f50816f812d79, 0xa2662d3896c48dc5, 0x0ef3aba5cf0f4f24, 0x59974fd1c3b200f1], // round 30 slot 0
-    [0x30725df6d844e23e, 0xf85657841acb0e64, 0xe794c30d669933d0, 0x633dfb899b7275a9], // round 31 slot 0
-    [0x54c869429a5ad713, 0xa88c30128598612d, 0xc1205eee0b781afc, 0x4999f776cb2272b2], // round 32 slot 0
-    [0xe20a36ba4bc07866, 0x3c9cf056b5be347a, 0x46816ad7071cae59, 0x175b8749f2519fe6], // round 33 slot 0
-    [0x39074627eaaae1eb, 0x7212e971d56b7388, 0x019864bed94ed189, 0x269ce7e844c9e328], // round 34 slot 0
-    [0x5a8c5b146d5b9a50, 0x804ddb0f92074e55, 0x93ea06d2e1b402cc, 0x346e60e558f01de7], // round 35 slot 0
-    [0x7a3607ec62b3dd28, 0x60fab108d62b5ea4, 0xcee70b256388175b, 0x09c852301d713c16], // round 36 slot 0
-    [0xda6e2853f3d4312b, 0x8a8f5190233d779a, 0xb4af1f6278713274, 0x131687694673f0c7], // round 37 slot 0
-    [0xb42d7b92ee6b2911, 0x42e25673acbc060a, 0x7ece85a7b463cafc, 0x2eeda411075ad5a0], // round 38 slot 0
-    [0xa6e333a9db068be8, 0x47accf0f9bd8e228, 0x1d344bb5e4c35b23, 0x60899dce5968f34f], // round 39 slot 0
-    [0xeb726fa9ae2a592d, 0xd814fcee1d43268e, 0x195054ca17cf880e, 0x4c4e53b735071987], // round 40 slot 0
-    [0x606e302694ecb9d7, 0x774d27b59f4a314e, 0x1824073e954c616b, 0x12e6b052fb68e181], // round 41 slot 0
-    [0x1de02b2f31787c4c, 0x652b653bfca5a1e5, 0x989647c463dec437, 0x60950552851b8e63], // round 42 slot 0
-    [0xfa3727420cebc359, 0xf52c2e2d73c25494, 0xe45c10f18c0b3b1c, 0x2172f5bfb4c72e5d], // round 43 slot 0
-    [0x08a39eed52b0a1f4, 0xbb855e143fa995b4, 0x0f9750e9918dcbbf, 0x42e91d9d7e35f033], // round 44 slot 0
-    [0x80aaeefa3c224d19, 0x0eabb4b8fd3b329f, 0xddd9b7bbd39adc97, 0x12837c178b28987d], // round 45 slot 0
-    [0x0daab96f88c3fa0e, 0x295a716508523831, 0x874f197a1738debb, 0x318b5b17210ee048], // round 46 slot 0
-    [0xd00110265d773afd, 0x708d684d48cd238f, 0x21ce8bafcf0690a6, 0x701bed570260bec9], // round 47 slot 0
-    [0xbaf18c5a4719165d, 0xdf842486d00858ca, 0x45cbd24a1070de69, 0x27d1a562aa1830b6], // round 48 slot 0
-    [0xad0d81a58226236f, 0xc200dd0b6b0f9dfd, 0xa76067d175516a9e, 0x514010b6b1fe2ba2], // round 49 slot 0
-    [0xf1a58680ca58cff5, 0x95610630df0de29f, 0xdb33d407f75816ec, 0x3bb37738d8f823fb], // round 50 slot 0
-    [0x4ee7379ff1064c1d, 0xf912c0d99a3589c0, 0xe19d0834d0f10371, 0x4413353c888a2663], // round 51 slot 0
-    [0x606431f8e8438b1c, 0x28b2d8aa0ebe5d6b, 0xa3b040e3bcfba049, 0x3a4f52567f8c428e], // round 52 slot 0
-    [0x20b5cd6bb4a00ca0, 0x7f6c439a7fcac0b2, 0xa3387250adf036bf, 0x156e67d662d36605], // round 53 slot 0
-    [0xc058e03907059ebe, 0xc43e9b8409aeedec, 0x5831ffdb2ec28842, 0x2ab84441ca2f7634], // round 54 slot 0
-    [0x660bd4ebc943617a, 0x14a6ccefc3ea6d1c, 0x23461e2ebf899e06, 0x1471dc09711de2ae], // round 55 slot 0
-    [0x6e4f3153ec40f8f9, 0xcd358c033df1f0b1, 0xe67f4e9f63e4215d, 0x27e332ed5883365f], // round 56 slot 0
-    [0x57d8a23ade9acd30, 0xcd9ba01cded0307b, 0xde30d0cebde7f9f0, 0x5ea3d040320912f5], // round 57 slot 0
-    [0x374099aa0a154a07, 0xbf37e4cfcae9e567, 0x44b079fd386e0f2b, 0x0802446788c5a93b], // round 58 slot 0
-    [0xa5c81dade402f48c, 0x896d2b3d5f29dd0c, 0xdb26a151beb60917, 0x53f76ddb5717fbf6], // round 59 slot 0
-    [0xe87e6962561d7e39, 0x244a436605efae10, 0x35aa6aaaefdbf217, 0x3ff4a9ae267a7e92], // round 60 slot 0
-    [0x3ef3c78f8ce7fbc9, 0x33c9cfbb763c9152, 0x00a4a4db121a2519, 0x5bd288223db2cb4e], // round 60 slot 1
-    [0x9075703310e96ee0, 0x1bf35effca9b3f75, 0x0651440ffff142db, 0x6d8f7b6e5e9feaac], // round 61 slot 0
-    [0x4c8a1b00398d5c6e, 0xdb8039417e027f0b, 0x97ce43f6a1580a77, 0x4441facbb08b7a75], // round 61 slot 1
-    [0xf4f762093f4fc1e6, 0xd088374808986f6e, 0xfd6502985f92b802, 0x0faad36236051a25], // round 62 slot 0
-    [0x04e73362447ccbe8, 0xc51aeeb20d7e1153, 0x60dda8c44a210578, 0x1d050aec353e71df], // round 62 slot 1
-    [0x1b531fa6a22c2a1d, 0x089b117e74237a28, 0xdf1043e31c1ae736, 0x3bdec32c2dcc45cc], // round 63 slot 0
-    [0xbb18b9715a7e23bb, 0xfc94e44733b94a54, 0xa9652b4b366ad89b, 0x46ec146be8da55e2], // round 63 slot 1
+    [
+        0x23cdd3adf0cb2218,
+        0x92964ba8a361afc5,
+        0xd17fe9bf173bfa9c,
+        0x01873044a0f36c7e,
+    ], // round 0 slot 0
+    [
+        0x6e998e5c6e57f4d1,
+        0x2f5ca7e901c0c035,
+        0x52b3b029e9a93870,
+        0x14b899cfb6856360,
+    ], // round 0 slot 1
+    [
+        0x3095e8bd49851043,
+        0xb21b8b32ab1a1cd5,
+        0x5d0eb0dba1668f17,
+        0x6e9b74a422de0655,
+    ], // round 1 slot 0
+    [
+        0xf8bc4a0ff8d99cdd,
+        0xd783fbb3a37accb5,
+        0x679a83a97c81ce8c,
+        0x5331d1fd62148124,
+    ], // round 1 slot 1
+    [
+        0x24ab635dbd589c31,
+        0x8131bfbf702d6ef2,
+        0x4be1e368405902b1,
+        0x529eb8d48ea7dc64,
+    ], // round 2 slot 0
+    [
+        0x614f435567998e73,
+        0x8f60df5925a93cf7,
+        0x039ba797f7da32be,
+        0x1cec694e67b71003,
+    ], // round 2 slot 1
+    [
+        0x7a5b02df23174572,
+        0xdf405bb3d7153bed,
+        0xf4510940d4d4650d,
+        0x2d6e18cd05d93a4b,
+    ], // round 3 slot 0
+    [
+        0x244d68a3d78923e7,
+        0x214f0b8d5a7766f8,
+        0x387603496c243716,
+        0x15d7829c18b832eb,
+    ], // round 3 slot 1
+    [
+        0x7a9a437c6d377ff1,
+        0x1bcc9b4d10815131,
+        0x3ff201f387d214d0,
+        0x3bd4954703b1075b,
+    ], // round 4 slot 0
+    [
+        0x52d3754129554a38,
+        0xef417da07710df4b,
+        0x4717ec70af4bcc97,
+        0x0d882f0e65f498d1,
+    ], // round 5 slot 0
+    [
+        0x7d814e7b9a194ca5,
+        0xfbfbee92a8d617d1,
+        0xc2dec2fcb167edbd,
+        0x077ed38c1a8b47ad,
+    ], // round 6 slot 0
+    [
+        0xbd25e6d9731e6dfc,
+        0x0fcefb03b0bed8d1,
+        0x9880cf8ff0fa356e,
+        0x08c2621e6cb8bf83,
+    ], // round 7 slot 0
+    [
+        0xf827212368e0f020,
+        0x0596299812b08906,
+        0xfab763f00c3f2aab,
+        0x4e7783cdab8b6381,
+    ], // round 8 slot 0
+    [
+        0xdcdda0d9b2dfab50,
+        0x1c73dc343b3abe33,
+        0x23a21e101c9e1e33,
+        0x4c0160565f9677f4,
+    ], // round 9 slot 0
+    [
+        0x831e060aa13f7e9f,
+        0x63abcf759430cd89,
+        0xe935e80724cd9ceb,
+        0x61c3284efc78ab18,
+    ], // round 10 slot 0
+    [
+        0xce986a51fdcf6aa0,
+        0x6e3a8416903926f2,
+        0xe30c86be3ac530ae,
+        0x02aca02ef228f920,
+    ], // round 11 slot 0
+    [
+        0x4c759c678a50aef8,
+        0x0408cd3fc853b11d,
+        0xd0aa3ca751171b6f,
+        0x317851df6accb22d,
+    ], // round 12 slot 0
+    [
+        0xe9ab81a471e16954,
+        0x08ab542876c9458c,
+        0x66e39661aa8cbca6,
+        0x67ac5d1f629ed0ba,
+    ], // round 13 slot 0
+    [
+        0x1164c55bc059fbf5,
+        0xe5695bdd98694a39,
+        0xb36f07cc0b05b6ca,
+        0x2bb03fb8bfc31ef6,
+    ], // round 14 slot 0
+    [
+        0xefaf0d062b8c0943,
+        0x87d292c62c60c95f,
+        0x2ff43b9fdba12d47,
+        0x67331e3f5a36704f,
+    ], // round 15 slot 0
+    [
+        0x269042c8d5d66892,
+        0xccecdfc221de7e04,
+        0x46638794de576379,
+        0x276a831de33f28c1,
+    ], // round 16 slot 0
+    [
+        0x0f4702a168da6d35,
+        0xf94781253c7bb6ab,
+        0xe1aa30adb94a1a2d,
+        0x50dd78ca0c95f06a,
+    ], // round 17 slot 0
+    [
+        0xe321367a37b58ec9,
+        0x6d558fa7646abc7a,
+        0xa6149f0a0342c784,
+        0x5bbf914fd309985c,
+    ], // round 18 slot 0
+    [
+        0x34a94335b2eb872c,
+        0x257ca731a2537261,
+        0x341a795e5ec4b3ed,
+        0x48326e7f2a4cdb75,
+    ], // round 19 slot 0
+    [
+        0xeccff0759ed3808b,
+        0xaddb8ce868c748ab,
+        0xc73a19216e509993,
+        0x5b2a00c953193920,
+    ], // round 20 slot 0
+    [
+        0x8bc75be134f6dd1f,
+        0x198cd886afd14dda,
+        0x0dd860cc0f721e47,
+        0x5e8f9d7f772b0d09,
+    ], // round 21 slot 0
+    [
+        0x3058840ce2489943,
+        0x5583a9f722c058bd,
+        0x0995e1feb44651c9,
+        0x5f81f7c42e6d0c2d,
+    ], // round 22 slot 0
+    [
+        0x4852dd53393843b5,
+        0xe077837bd29962f3,
+        0xb317e1c1dd9dbd4a,
+        0x3bd27904e14ba5f2,
+    ], // round 23 slot 0
+    [
+        0x3c290a46c4275376,
+        0xbda3ba9e7c77f65b,
+        0x56bee15eaf89ef79,
+        0x6d85fc59f8e7ea7b,
+    ], // round 24 slot 0
+    [
+        0x8b351a30ab0c7302,
+        0x1d2525550d37139f,
+        0x074a779023136aa4,
+        0x3b79f0cd499e7b28,
+    ], // round 25 slot 0
+    [
+        0xb7a20df4234d79de,
+        0x013b39fb3d6f7663,
+        0x2a4255de60c5edcc,
+        0x1812669e3a52945a,
+    ], // round 26 slot 0
+    [
+        0xea5bddbd3ffa4ff3,
+        0x7f4ea1830f8da14a,
+        0x52b56e181817f930,
+        0x0484c3341b5205fe,
+    ], // round 27 slot 0
+    [
+        0x0ff080a7fa52ff68,
+        0x92145d87dac93ee9,
+        0x17019414c835234b,
+        0x64aff3db755c55ce,
+    ], // round 28 slot 0
+    [
+        0xfcbddef55c982964,
+        0xe732c07b07b138e6,
+        0x1a5b642ba22795e5,
+        0x0db74ec1f52a4c68,
+    ], // round 29 slot 0
+    [
+        0x2f1f50816f812d79,
+        0xa2662d3896c48dc5,
+        0x0ef3aba5cf0f4f24,
+        0x59974fd1c3b200f1,
+    ], // round 30 slot 0
+    [
+        0x30725df6d844e23e,
+        0xf85657841acb0e64,
+        0xe794c30d669933d0,
+        0x633dfb899b7275a9,
+    ], // round 31 slot 0
+    [
+        0x54c869429a5ad713,
+        0xa88c30128598612d,
+        0xc1205eee0b781afc,
+        0x4999f776cb2272b2,
+    ], // round 32 slot 0
+    [
+        0xe20a36ba4bc07866,
+        0x3c9cf056b5be347a,
+        0x46816ad7071cae59,
+        0x175b8749f2519fe6,
+    ], // round 33 slot 0
+    [
+        0x39074627eaaae1eb,
+        0x7212e971d56b7388,
+        0x019864bed94ed189,
+        0x269ce7e844c9e328,
+    ], // round 34 slot 0
+    [
+        0x5a8c5b146d5b9a50,
+        0x804ddb0f92074e55,
+        0x93ea06d2e1b402cc,
+        0x346e60e558f01de7,
+    ], // round 35 slot 0
+    [
+        0x7a3607ec62b3dd28,
+        0x60fab108d62b5ea4,
+        0xcee70b256388175b,
+        0x09c852301d713c16,
+    ], // round 36 slot 0
+    [
+        0xda6e2853f3d4312b,
+        0x8a8f5190233d779a,
+        0xb4af1f6278713274,
+        0x131687694673f0c7,
+    ], // round 37 slot 0
+    [
+        0xb42d7b92ee6b2911,
+        0x42e25673acbc060a,
+        0x7ece85a7b463cafc,
+        0x2eeda411075ad5a0,
+    ], // round 38 slot 0
+    [
+        0xa6e333a9db068be8,
+        0x47accf0f9bd8e228,
+        0x1d344bb5e4c35b23,
+        0x60899dce5968f34f,
+    ], // round 39 slot 0
+    [
+        0xeb726fa9ae2a592d,
+        0xd814fcee1d43268e,
+        0x195054ca17cf880e,
+        0x4c4e53b735071987,
+    ], // round 40 slot 0
+    [
+        0x606e302694ecb9d7,
+        0x774d27b59f4a314e,
+        0x1824073e954c616b,
+        0x12e6b052fb68e181,
+    ], // round 41 slot 0
+    [
+        0x1de02b2f31787c4c,
+        0x652b653bfca5a1e5,
+        0x989647c463dec437,
+        0x60950552851b8e63,
+    ], // round 42 slot 0
+    [
+        0xfa3727420cebc359,
+        0xf52c2e2d73c25494,
+        0xe45c10f18c0b3b1c,
+        0x2172f5bfb4c72e5d,
+    ], // round 43 slot 0
+    [
+        0x08a39eed52b0a1f4,
+        0xbb855e143fa995b4,
+        0x0f9750e9918dcbbf,
+        0x42e91d9d7e35f033,
+    ], // round 44 slot 0
+    [
+        0x80aaeefa3c224d19,
+        0x0eabb4b8fd3b329f,
+        0xddd9b7bbd39adc97,
+        0x12837c178b28987d,
+    ], // round 45 slot 0
+    [
+        0x0daab96f88c3fa0e,
+        0x295a716508523831,
+        0x874f197a1738debb,
+        0x318b5b17210ee048,
+    ], // round 46 slot 0
+    [
+        0xd00110265d773afd,
+        0x708d684d48cd238f,
+        0x21ce8bafcf0690a6,
+        0x701bed570260bec9,
+    ], // round 47 slot 0
+    [
+        0xbaf18c5a4719165d,
+        0xdf842486d00858ca,
+        0x45cbd24a1070de69,
+        0x27d1a562aa1830b6,
+    ], // round 48 slot 0
+    [
+        0xad0d81a58226236f,
+        0xc200dd0b6b0f9dfd,
+        0xa76067d175516a9e,
+        0x514010b6b1fe2ba2,
+    ], // round 49 slot 0
+    [
+        0xf1a58680ca58cff5,
+        0x95610630df0de29f,
+        0xdb33d407f75816ec,
+        0x3bb37738d8f823fb,
+    ], // round 50 slot 0
+    [
+        0x4ee7379ff1064c1d,
+        0xf912c0d99a3589c0,
+        0xe19d0834d0f10371,
+        0x4413353c888a2663,
+    ], // round 51 slot 0
+    [
+        0x606431f8e8438b1c,
+        0x28b2d8aa0ebe5d6b,
+        0xa3b040e3bcfba049,
+        0x3a4f52567f8c428e,
+    ], // round 52 slot 0
+    [
+        0x20b5cd6bb4a00ca0,
+        0x7f6c439a7fcac0b2,
+        0xa3387250adf036bf,
+        0x156e67d662d36605,
+    ], // round 53 slot 0
+    [
+        0xc058e03907059ebe,
+        0xc43e9b8409aeedec,
+        0x5831ffdb2ec28842,
+        0x2ab84441ca2f7634,
+    ], // round 54 slot 0
+    [
+        0x660bd4ebc943617a,
+        0x14a6ccefc3ea6d1c,
+        0x23461e2ebf899e06,
+        0x1471dc09711de2ae,
+    ], // round 55 slot 0
+    [
+        0x6e4f3153ec40f8f9,
+        0xcd358c033df1f0b1,
+        0xe67f4e9f63e4215d,
+        0x27e332ed5883365f,
+    ], // round 56 slot 0
+    [
+        0x57d8a23ade9acd30,
+        0xcd9ba01cded0307b,
+        0xde30d0cebde7f9f0,
+        0x5ea3d040320912f5,
+    ], // round 57 slot 0
+    [
+        0x374099aa0a154a07,
+        0xbf37e4cfcae9e567,
+        0x44b079fd386e0f2b,
+        0x0802446788c5a93b,
+    ], // round 58 slot 0
+    [
+        0xa5c81dade402f48c,
+        0x896d2b3d5f29dd0c,
+        0xdb26a151beb60917,
+        0x53f76ddb5717fbf6,
+    ], // round 59 slot 0
+    [
+        0xe87e6962561d7e39,
+        0x244a436605efae10,
+        0x35aa6aaaefdbf217,
+        0x3ff4a9ae267a7e92,
+    ], // round 60 slot 0
+    [
+        0x3ef3c78f8ce7fbc9,
+        0x33c9cfbb763c9152,
+        0x00a4a4db121a2519,
+        0x5bd288223db2cb4e,
+    ], // round 60 slot 1
+    [
+        0x9075703310e96ee0,
+        0x1bf35effca9b3f75,
+        0x0651440ffff142db,
+        0x6d8f7b6e5e9feaac,
+    ], // round 61 slot 0
+    [
+        0x4c8a1b00398d5c6e,
+        0xdb8039417e027f0b,
+        0x97ce43f6a1580a77,
+        0x4441facbb08b7a75,
+    ], // round 61 slot 1
+    [
+        0xf4f762093f4fc1e6,
+        0xd088374808986f6e,
+        0xfd6502985f92b802,
+        0x0faad36236051a25,
+    ], // round 62 slot 0
+    [
+        0x04e73362447ccbe8,
+        0xc51aeeb20d7e1153,
+        0x60dda8c44a210578,
+        0x1d050aec353e71df,
+    ], // round 62 slot 1
+    [
+        0x1b531fa6a22c2a1d,
+        0x089b117e74237a28,
+        0xdf1043e31c1ae736,
+        0x3bdec32c2dcc45cc,
+    ], // round 63 slot 0
+    [
+        0xbb18b9715a7e23bb,
+        0xfc94e44733b94a54,
+        0xa9652b4b366ad89b,
+        0x46ec146be8da55e2,
+    ], // round 63 slot 1
 ];

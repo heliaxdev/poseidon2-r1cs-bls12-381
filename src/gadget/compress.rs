@@ -2,7 +2,7 @@ use bellpepper_core::num::AllocatedNum;
 use nam_bellperson::{ConstraintSystem, SynthesisError};
 use nam_blstrs::Scalar;
 
-use crate::constants::{ROUND_CONSTANTS_LEN, ROUND_CONSTANTS, ROUNDS_F, ROUNDS_P};
+use crate::constants::{ROUND_CONSTANTS, ROUND_CONSTANTS_LEN, ROUNDS_F, ROUNDS_P};
 use crate::gadget::arith::{add_allocated, add_const, sbox_quintic};
 use crate::gadget::round::{matmul_external, matmul_internal};
 
@@ -44,7 +44,11 @@ fn compress_allocated_inner<CS: ConstraintSystem<Scalar>>(
     let (mut s0, mut s1) = matmul_external(cs.namespace(|| "initial_external"), left, right)?;
 
     for r in 0..rf_half {
-        s0 = add_const(cs.namespace(|| format!("full_{r}_rk0")), &s0, constants[offset])?;
+        s0 = add_const(
+            cs.namespace(|| format!("full_{r}_rk0")),
+            &s0,
+            constants[offset],
+        )?;
         s1 = add_const(
             cs.namespace(|| format!("full_{r}_rk1")),
             &s1,
@@ -72,7 +76,11 @@ fn compress_allocated_inner<CS: ConstraintSystem<Scalar>>(
     }
 
     for r in rf_half + ROUNDS_P..ROUNDS_F + ROUNDS_P {
-        s0 = add_const(cs.namespace(|| format!("full_{r}_rk0")), &s0, constants[offset])?;
+        s0 = add_const(
+            cs.namespace(|| format!("full_{r}_rk0")),
+            &s0,
+            constants[offset],
+        )?;
         s1 = add_const(
             cs.namespace(|| format!("full_{r}_rk1")),
             &s1,
