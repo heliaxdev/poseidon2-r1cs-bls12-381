@@ -1,0 +1,256 @@
+package main
+
+import (
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"math/big"
+	"math/rand"
+	"os"
+	"path/filepath"
+
+	"golang.org/x/crypto/sha3"
+
+	"github.com/consensys/gnark-crypto/ecc/bls12-381/fr"
+	"github.com/consensys/gnark-crypto/ecc/bls12-381/fr/poseidon2"
+)
+
+const (
+	width   = 2
+	roundsF = 8
+	roundsP = 56
+	d       = 5
+	seedStr = "Poseidon2-BLS12_381[t=2,rF=8,rP=56,d=5]"
+)
+
+var modulus = func() *big.Int {
+	p, ok := new(big.Int).SetString("73eda753299d7d483339d80809a1d80553bda402fffe5bfeffffffff00000001", 16)
+	if !ok {
+		panic("invalid modulus")
+	}
+	return p
+}()
+
+type Vector struct {
+	LeftInputDec  string `json:"left_input_dec"`
+	RightInputDec string `json:"right_input_dec"`
+	LeftModDec    string `json:"left_mod_dec"`
+	RightModDec   string `json:"right_mod_dec"`
+	OutputDec     string `json:"output_dec"`
+}
+
+type Constant struct {
+	Round int       `json:"round"`
+	Slot  int       `json:"slot"`
+	Dec   string    `json:"dec"`
+	Hex   string    `json:"hex"`
+	U64LE [4]uint64 `json:"u64_le"`
+}
+
+type Artifact struct {
+	Params struct {
+		Width   int `json:"width"`
+		RoundsF int `json:"rounds_f"`
+		RoundsP int `json:"rounds_p"`
+		Degree  int `json:"degree"`
+	} `json:"params"`
+	Constants []Constant `json:"constants"`
+	Vectors   []Vector   `json:"vectors"`
+}
+
+func keccak256(data []byte) []byte {
+	h := sha3.NewLegacyKeccak256()
+	_, err := h.Write(data)
+	if err != nil {
+		panic(err)
+	}
+	return h.Sum(nil)
+}
+
+func bigToU64LE(x *big.Int) [4]uint64 {
+	var out [4]uint64
+	be := x.FillBytes(make([]byte, 32))
+	var le [32]byte
+	for i := 0; i < 32; i++ {
+		le[i] = be[31-i]
+	}
+	for i := 0; i < 4; i++ {
+		out[i] = binary.LittleEndian.Uint64(le[i*8 : (i+1)*8])
+	}
+	return out
+}
+
+func generateConstants() []Constant {
+	current := keccak256([]byte(seedStr))
+	current = keccak256(current)
+
+	nextConst := func() *big.Int {
+		v := new(big.Int).SetBytes(current)
+		v.Mod(v, modulus)
+		current = keccak256(current)
+		return v
+	}
+
+	totalRounds := roundsF + roundsP
+	rfHalf := roundsF / 2
+	constants := make([]Constant, 0, roundsF*width+roundsP)
+
+	for r := 0; r < totalRounds; r++ {
+		slots := width
+		if r >= rfHalf && r < rfHalf+roundsP {
+			slots = 1
+		}
+
+		for s := 0; s < slots; s++ {
+			c := nextConst()
+			constants = append(constants, Constant{
+				Round: r,
+				Slot:  s,
+				Dec:   c.String(),
+				Hex:   "0x" + hex.EncodeToString(c.FillBytes(make([]byte, 32))),
+				U64LE: bigToU64LE(c),
+			})
+		}
+	}
+
+	return constants
+}
+
+func compress(leftIn, rightIn string) (Vector, error) {
+	hasher := poseidon2.NewPermutation(2, 8, 56)
+
+	var left fr.Element
+	if _, err := left.SetString(leftIn); err != nil {
+		return Vector{}, err
+	}
+
+	var right fr.Element
+	if _, err := right.SetString(rightIn); err != nil {
+		return Vector{}, err
+	}
+
+	state := []fr.Element{left, right}
+	if err := hasher.Permutation(state); err != nil {
+		return Vector{}, err
+	}
+
+	var out fr.Element
+	out.Add(&state[1], &right)
+
+	var leftBI, rightBI, outBI big.Int
+	left.BigInt(&leftBI)
+	right.BigInt(&rightBI)
+	out.BigInt(&outBI)
+
+	return Vector{
+		LeftInputDec:  leftIn,
+		RightInputDec: rightIn,
+		LeftModDec:    leftBI.String(),
+		RightModDec:   rightBI.String(),
+		OutputDec:     outBI.String(),
+	}, nil
+}
+
+func deterministicInputs() [][2]string {
+	p := new(big.Int).Set(modulus)
+	twoP := new(big.Int).Lsh(new(big.Int).Set(p), 1)
+
+	pMinus1 := new(big.Int).Sub(new(big.Int).Set(p), big.NewInt(1))
+	twoPMinus1 := new(big.Int).Sub(new(big.Int).Set(twoP), big.NewInt(1))
+	pPlus123 := new(big.Int).Add(new(big.Int).Set(p), big.NewInt(123))
+	twoPPlus456 := new(big.Int).Add(new(big.Int).Set(twoP), big.NewInt(456))
+
+	pairs := [][2]string{
+		{"0", "0"},
+		{"1", "0"},
+		{"0", "1"},
+		{"1", "1"},
+		{pMinus1.String(), pMinus1.String()},
+		{p.String(), "1"},
+		{"1", p.String()},
+		{p.String(), p.String()},
+		{twoPMinus1.String(), twoPMinus1.String()},
+		{pPlus123.String(), twoPPlus456.String()},
+	}
+
+	rng := rand.New(rand.NewSource(1337))
+	for i := 0; i < 20; i++ {
+		left := new(big.Int).SetUint64(rng.Uint64())
+		right := new(big.Int).SetUint64(rng.Uint64())
+
+		left.Lsh(left, uint(rng.Intn(190)+1))
+		right.Lsh(right, uint(rng.Intn(190)+1))
+
+		left.Add(left, new(big.Int).SetUint64(rng.Uint64()))
+		right.Add(right, new(big.Int).SetUint64(rng.Uint64()))
+
+		pairs = append(pairs, [2]string{left.String(), right.String()})
+	}
+
+	return pairs
+}
+
+func writeJSON(path string, v any) error {
+	data, err := json.MarshalIndent(v, "", "  ")
+	if err != nil {
+		return err
+	}
+	data = append(data, '\n')
+	return os.WriteFile(path, data, 0o644)
+}
+
+func writeRustConstants(path string, constants []Constant) error {
+	out := "pub const ROUND_CONSTANTS_U64_LE: [[u64; 4]; 72] = [\n"
+	for _, c := range constants {
+		out += fmt.Sprintf(
+			"    [0x%016x, 0x%016x, 0x%016x, 0x%016x], // round %d slot %d\n",
+			c.U64LE[0],
+			c.U64LE[1],
+			c.U64LE[2],
+			c.U64LE[3],
+			c.Round,
+			c.Slot,
+		)
+	}
+	out += "];\n"
+
+	digest := sha256.Sum256([]byte(out))
+	banner := fmt.Sprintf("// generated by testvecs/main.go\n// sha256=%x\n\n", digest)
+	return os.WriteFile(path, []byte(banner+out), 0o644)
+}
+
+func main() {
+	constants := generateConstants()
+	inputs := deterministicInputs()
+
+	vectors := make([]Vector, 0, len(inputs))
+	for _, pair := range inputs {
+		v, err := compress(pair[0], pair[1])
+		if err != nil {
+			panic(err)
+		}
+		vectors = append(vectors, v)
+	}
+
+	artifact := Artifact{
+		Constants: constants,
+		Vectors:   vectors,
+	}
+	artifact.Params.Width = width
+	artifact.Params.RoundsF = roundsF
+	artifact.Params.RoundsP = roundsP
+	artifact.Params.Degree = d
+
+	if err := writeJSON("vectors.json", artifact); err != nil {
+		panic(err)
+	}
+
+	rustConstants := filepath.Clean(filepath.Join("..", "poseidon2-r1cs-bls12-381", "src", "constants_data.rs"))
+	if err := writeRustConstants(rustConstants, constants); err != nil {
+		panic(err)
+	}
+
+	fmt.Printf("wrote %d constants and %d vectors\n", len(constants), len(vectors))
+}
