@@ -2,7 +2,7 @@ use bellpepper_core::num::AllocatedNum;
 use nam_bellperson::{ConstraintSystem, SynthesisError};
 use nam_blstrs::Scalar;
 
-use crate::constants::{round_constants, ROUNDS_F, ROUNDS_P};
+use crate::constants::{ROUND_CONSTANTS_LEN, ROUND_CONSTANTS, ROUNDS_F, ROUNDS_P};
 use crate::gadget::arith::{add_allocated, add_const, sbox_quintic};
 use crate::gadget::round::{matmul_external, matmul_internal};
 
@@ -23,12 +23,21 @@ use crate::gadget::round::{matmul_external, matmul_internal};
 ///
 /// Returns [`SynthesisError`] if a witness value is missing or a constraint
 /// allocation fails.
+#[inline]
 pub fn compress_allocated<CS: ConstraintSystem<Scalar>>(
-    mut cs: CS,
+    cs: CS,
     left: &AllocatedNum<Scalar>,
     right: &AllocatedNum<Scalar>,
 ) -> Result<AllocatedNum<Scalar>, SynthesisError> {
-    let constants = round_constants();
+    ROUND_CONSTANTS.with(|constants| compress_allocated_inner(cs, left, right, constants))
+}
+
+fn compress_allocated_inner<CS: ConstraintSystem<Scalar>>(
+    mut cs: CS,
+    left: &AllocatedNum<Scalar>,
+    right: &AllocatedNum<Scalar>,
+    constants: &[Scalar; ROUND_CONSTANTS_LEN],
+) -> Result<AllocatedNum<Scalar>, SynthesisError> {
     let rf_half = ROUNDS_F / 2;
     let mut offset = 0usize;
 

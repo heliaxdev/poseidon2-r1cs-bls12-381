@@ -1,3 +1,5 @@
+use std::cell::LazyCell;
+
 use ff::Field;
 use nam_blstrs::Scalar;
 
@@ -8,11 +10,13 @@ pub(crate) const ROUNDS_F: usize = 8;
 pub(crate) const ROUNDS_P: usize = 56;
 pub(crate) const ROUND_CONSTANTS_LEN: usize = 72;
 
-pub(crate) fn round_constants() -> [Scalar; ROUND_CONSTANTS_LEN] {
-    core::array::from_fn(|i| {
-        Option::<Scalar>::from(Scalar::from_u64s_le(&ROUND_CONSTANTS_U64_LE[i]))
-            .expect("embedded round constant must be canonical")
-    })
+thread_local! {
+    pub(crate) static ROUND_CONSTANTS: LazyCell<Box<[Scalar; ROUND_CONSTANTS_LEN]>> = LazyCell::new(|| {
+        Box::new(core::array::from_fn(|i| {
+            Option::<Scalar>::from(Scalar::from_u64s_le(&ROUND_CONSTANTS_U64_LE[i]))
+                .expect("embedded round constant must be canonical")
+        }))
+    });
 }
 
 pub(crate) fn add_round_key_full(state: &mut [Scalar; WIDTH], constants: &[Scalar], offset: &mut usize) {

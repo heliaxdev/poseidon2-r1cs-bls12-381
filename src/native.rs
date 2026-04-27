@@ -1,7 +1,7 @@
 use nam_blstrs::Scalar;
 
 use crate::constants::{
-    add_round_key_full, add_round_key_partial, matmul_external, matmul_internal, round_constants,
+    add_round_key_full, add_round_key_partial, matmul_external, matmul_internal, ROUND_CONSTANTS,
     sbox_quintic, ROUNDS_F, ROUNDS_P, WIDTH,
 };
 
@@ -16,37 +16,38 @@ use crate::constants::{
 ///
 /// Output is feed-forward: `state[1] + right`.
 pub fn compress(left: Scalar, right: Scalar) -> Scalar {
-    let constants = round_constants();
-    let rf_half = ROUNDS_F / 2;
-    let mut offset = 0usize;
+    ROUND_CONSTANTS.with(|constants| {
+        let rf_half = ROUNDS_F / 2;
+        let mut offset = 0usize;
 
-    let mut state = [left, right];
-    let original_right = right;
+        let mut state = [left, right];
+        let original_right = right;
 
-    matmul_external(&mut state);
-
-    for _ in 0..rf_half {
-        add_round_key_full(&mut state, &constants, &mut offset);
-        sbox_quintic(&mut state[0]);
-        sbox_quintic(&mut state[1]);
         matmul_external(&mut state);
-    }
 
-    for _ in 0..ROUNDS_P {
-        add_round_key_partial(&mut state, &constants, &mut offset);
-        sbox_quintic(&mut state[0]);
-        matmul_internal(&mut state);
-    }
+        for _ in 0..rf_half {
+            add_round_key_full(&mut state, constants.as_slice(), &mut offset);
+            sbox_quintic(&mut state[0]);
+            sbox_quintic(&mut state[1]);
+            matmul_external(&mut state);
+        }
 
-    for _ in rf_half + ROUNDS_P..ROUNDS_F + ROUNDS_P {
-        add_round_key_full(&mut state, &constants, &mut offset);
-        sbox_quintic(&mut state[0]);
-        sbox_quintic(&mut state[1]);
-        matmul_external(&mut state);
-    }
+        for _ in 0..ROUNDS_P {
+            add_round_key_partial(&mut state, constants.as_slice(), &mut offset);
+            sbox_quintic(&mut state[0]);
+            matmul_internal(&mut state);
+        }
 
-    debug_assert_eq!(offset, constants.len());
-    debug_assert_eq!(WIDTH, 2);
+        for _ in rf_half + ROUNDS_P..ROUNDS_F + ROUNDS_P {
+            add_round_key_full(&mut state, constants.as_slice(), &mut offset);
+            sbox_quintic(&mut state[0]);
+            sbox_quintic(&mut state[1]);
+            matmul_external(&mut state);
+        }
 
-    state[1] + original_right
+        debug_assert_eq!(offset, constants.len());
+        debug_assert_eq!(WIDTH, 2);
+
+        state[1] + original_right
+    })
 }
