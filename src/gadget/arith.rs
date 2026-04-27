@@ -2,6 +2,37 @@ use bellpepper_core::num::AllocatedNum;
 use nam_bellperson::{ConstraintSystem, SynthesisError};
 use nam_blstrs::Scalar;
 
+pub(crate) fn alloc_linear_combination<CS: ConstraintSystem<Scalar>>(
+    mut cs: CS,
+    constant: Scalar,
+    terms: &[(Scalar, &AllocatedNum<Scalar>)],
+) -> Result<AllocatedNum<Scalar>, SynthesisError> {
+    let out = AllocatedNum::alloc(cs.namespace(|| "linear_combination"), || {
+        let mut value = constant;
+        for (coeff, term) in terms {
+            let mut contribution = term.get_value().ok_or(SynthesisError::AssignmentMissing)?;
+            contribution *= coeff;
+            value += contribution;
+        }
+        Ok(value)
+    })?;
+
+    cs.enforce(
+        || "enforce linear combination",
+        |lc| {
+            let mut lc = lc + (constant, CS::one());
+            for (coeff, term) in terms {
+                lc = lc + (*coeff, term.get_variable());
+            }
+            lc
+        },
+        |lc| lc + CS::one(),
+        |lc| lc + out.get_variable(),
+    );
+
+    Ok(out)
+}
+
 pub(crate) fn add_const<CS: ConstraintSystem<Scalar>>(
     mut cs: CS,
     x: &AllocatedNum<Scalar>,
@@ -16,27 +47,6 @@ pub(crate) fn add_const<CS: ConstraintSystem<Scalar>>(
     cs.enforce(
         || "enforce x + c",
         |lc| lc + x.get_variable() + (c, CS::one()),
-        |lc| lc + CS::one(),
-        |lc| lc + out.get_variable(),
-    );
-
-    Ok(out)
-}
-
-pub(crate) fn add_allocated<CS: ConstraintSystem<Scalar>>(
-    mut cs: CS,
-    a: &AllocatedNum<Scalar>,
-    b: &AllocatedNum<Scalar>,
-) -> Result<AllocatedNum<Scalar>, SynthesisError> {
-    let out = AllocatedNum::alloc(cs.namespace(|| "a_plus_b"), || {
-        let mut v = a.get_value().ok_or(SynthesisError::AssignmentMissing)?;
-        v += b.get_value().ok_or(SynthesisError::AssignmentMissing)?;
-        Ok(v)
-    })?;
-
-    cs.enforce(
-        || "enforce a + b",
-        |lc| lc + a.get_variable() + b.get_variable(),
         |lc| lc + CS::one(),
         |lc| lc + out.get_variable(),
     );

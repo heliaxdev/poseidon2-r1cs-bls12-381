@@ -164,6 +164,6 @@ fn test_r1cs_constraint_count_single_instance() {
     let mut cs = TestConstraintSystem::<Scalar>::new();
     circuit.synthesize(&mut cs).expect("synthesis must succeed");
     assert!(cs.is_satisfied(), "circuit should be satisfied");
-    // 540 (poseidon2 compress) + 1 (equality constraint)
-    assert_eq!(cs.num_constraints(), 541, "unexpected constraint count");
+    // 419 (poseidon2 compress) + 1 (equality constraint)
+    assert_eq!(cs.num_constraints(), 420, "unexpected constraint count");
 }

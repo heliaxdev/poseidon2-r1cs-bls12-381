@@ -1,9 +1,10 @@
 use bellpepper_core::num::AllocatedNum;
+use ff::Field;
 use nam_bellperson::{ConstraintSystem, SynthesisError};
 use nam_blstrs::Scalar;
 
 use crate::constants::{ROUND_CONSTANTS, ROUND_CONSTANTS_LEN, ROUNDS_F, ROUNDS_P};
-use crate::gadget::arith::{add_allocated, add_const, sbox_quintic};
+use crate::gadget::arith::{add_const, alloc_linear_combination, sbox_quintic};
 use crate::gadget::round::{matmul_external, matmul_internal};
 
 /// Constrains `compress(left, right)` over BLS12-381 Fr.
@@ -95,5 +96,9 @@ fn compress_allocated_inner<CS: ConstraintSystem<Scalar>>(
     }
 
     debug_assert_eq!(offset, constants.len());
-    add_allocated(cs.namespace(|| "feed_forward"), &s1, right)
+    alloc_linear_combination(
+        cs.namespace(|| "feed_forward"),
+        Scalar::ZERO,
+        &[(Scalar::ONE, &s1), (Scalar::ONE, right)],
+    )
 }

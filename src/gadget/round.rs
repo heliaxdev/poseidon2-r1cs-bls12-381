@@ -1,17 +1,25 @@
 use bellpepper_core::num::AllocatedNum;
+use ff::Field;
 use nam_bellperson::{ConstraintSystem, SynthesisError};
 use nam_blstrs::Scalar;
 
-use crate::gadget::arith::add_allocated;
+use crate::gadget::arith::alloc_linear_combination;
 
 pub(crate) fn matmul_external<CS: ConstraintSystem<Scalar>>(
     mut cs: CS,
     s0: &AllocatedNum<Scalar>,
     s1: &AllocatedNum<Scalar>,
 ) -> Result<(AllocatedNum<Scalar>, AllocatedNum<Scalar>), SynthesisError> {
-    let sum = add_allocated(cs.namespace(|| "sum"), s0, s1)?;
-    let n0 = add_allocated(cs.namespace(|| "n0"), s0, &sum)?;
-    let n1 = add_allocated(cs.namespace(|| "n1"), s1, &sum)?;
+    let n0 = alloc_linear_combination(
+        cs.namespace(|| "n0"),
+        Scalar::ZERO,
+        &[(Scalar::from(2u64), s0), (Scalar::ONE, s1)],
+    )?;
+    let n1 = alloc_linear_combination(
+        cs.namespace(|| "n1"),
+        Scalar::ZERO,
+        &[(Scalar::ONE, s0), (Scalar::from(2u64), s1)],
+    )?;
     Ok((n0, n1))
 }
 
@@ -20,9 +28,15 @@ pub(crate) fn matmul_internal<CS: ConstraintSystem<Scalar>>(
     s0: &AllocatedNum<Scalar>,
     s1: &AllocatedNum<Scalar>,
 ) -> Result<(AllocatedNum<Scalar>, AllocatedNum<Scalar>), SynthesisError> {
-    let sum = add_allocated(cs.namespace(|| "sum"), s0, s1)?;
-    let n0 = add_allocated(cs.namespace(|| "n0"), s0, &sum)?;
-    let s1_double = add_allocated(cs.namespace(|| "s1_double"), s1, s1)?;
-    let n1 = add_allocated(cs.namespace(|| "n1"), &s1_double, &sum)?;
+    let n0 = alloc_linear_combination(
+        cs.namespace(|| "n0"),
+        Scalar::ZERO,
+        &[(Scalar::from(2u64), s0), (Scalar::ONE, s1)],
+    )?;
+    let n1 = alloc_linear_combination(
+        cs.namespace(|| "n1"),
+        Scalar::ZERO,
+        &[(Scalar::ONE, s0), (Scalar::from(3u64), s1)],
+    )?;
     Ok((n0, n1))
 }
